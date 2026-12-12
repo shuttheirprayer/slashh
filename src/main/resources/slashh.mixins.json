@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_8",
   "refmap": "slashh.refmap.json",
   "mixins": [
+    "RandomCritsProcedureMixin"
   ],
   "client": [
   ],

@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -76,12 +77,12 @@ public final class CombatEventHandler {
         if (target.level().isClientSide) return;
         Tint tint = takeTint(target);
         if (!(event.getSource().getDirectEntity() instanceof Player player) || target == player) return;
-        send(player, target, event.getAmount(), tint, 0, 1.0f);
+        send(player, target, event.getAmount(), tint, 0, 1.0f, event.getSource());
     }
 
     public static void hold(Player player, LivingEntity target, float amount) {
         if (target.level().isClientSide || target == player) return;
-        send(player, target, amount, takeTint(target), SlashEffectPacket.HOLD, HELD_SCALE);
+        send(player, target, amount, takeTint(target), SlashEffectPacket.HOLD, HELD_SCALE, null);
     }
 
     public static void release(Player player) {
@@ -107,7 +108,7 @@ public final class CombatEventHandler {
         return TINTS.remove(target.getId());
     }
 
-    private static void send(Player player, LivingEntity target, float amount, Tint tint, int extraFlags, float scale) {
+    private static void send(Player player, LivingEntity target, float amount, Tint tint, int extraFlags, float scale, DamageSource source) {
         if (!SlashConfig.enabled) return;
         Level level = target.level();
         long now = now(target);
@@ -136,7 +137,7 @@ public final class CombatEventHandler {
         float size = (shape != null ? shape.length() : heavy ? 1.4f : quick ? 0.75f : 1.0f) * damageScale(amount) * scale;
 
         int flags = extraFlags;
-        if (CritHelper.isCrit(player, target)) {
+        if (CritHelper.isCrit(player, target, source)) {
             flags |= SlashEffectPacket.CRIT;
             size *= 1.15f;
         }
